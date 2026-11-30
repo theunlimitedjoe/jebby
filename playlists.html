@@ -171,6 +171,12 @@
       <option value="Some Vocals">Some Vocals</option>
       <option value="No Vocals">No Vocals</option>
     </select>
+
+    <label for="artistFocusSelect">Artist Focus</label>
+    <select id="artistFocusSelect">
+      <option value="No" selected>No</option>
+      <option value="Yes">Yes</option>
+    </select>
   </div>
   
   <div class="tag-section">
@@ -215,6 +221,14 @@
       <button data-tag="Mostly Vocals">Mostly Vocals</button>
       <button data-tag="Some Vocals">Some Vocals</button>
       <button data-tag="No Vocals">No Vocals</button>
+    </div>
+  </div>
+
+  <div class="tag-section">
+    <h3>Artist Focus</h3>
+    <div class="tags">
+      <button data-artist-focus="No" class="active">No</button>
+      <button data-artist-focus="Yes">Yes</button>
     </div>
   </div>
 
@@ -762,6 +776,12 @@
       url: "https://tidal.com/playlist/9cf7bf41-da9b-4719-8b85-a79ac7f24d74",
       image: "https://resources.tidal.com/images/10ef0f57/1ca4/4131/8cb9/ab623dec3b9e/320x320.jpg",
       tags: ["Goofy", "Jazz", "Positive", "No Vocals"]
+    },
+    {
+      title: "The Mountain Goats",
+      url: "https://tidal.com/playlist/bedd9a9a-a92e-49d4-8d2d-0ec540d7e870",
+      image: "https://resources.tidal.com/images/b7c24d1f/1518/4920/a8b6/eeec60efebd7/320x320",
+      tags: ["Artist Focus"]
     }
   ];
 
@@ -777,7 +797,12 @@
   const empty = document.getElementById("empty");
   let selectedTags = [];
 
-  const mobileSelects = document.querySelectorAll(".mobile-filters select");
+  const mobileSelects = document.querySelectorAll(
+    "#genreSelect, #moodSelect, #vocalsSelect"
+  );
+  const artistFocusButtons = document.querySelectorAll("button[data-artist-focus]");
+  const artistFocusSelect = document.getElementById("artistFocusSelect");
+  let artistFocus = "No";
 
   mobileSelects.forEach(select => {
     select.addEventListener("change", () => {
@@ -789,6 +814,25 @@
         button.classList.toggle("active", selectedTags.includes(button.dataset.tag));
       });
 
+      updatePlaylists();
+    });
+  });
+
+  artistFocusSelect.addEventListener("change", () => {
+    artistFocus = artistFocusSelect.value;
+    artistFocusButtons.forEach(button => {
+      button.classList.toggle("active", button.dataset.artistFocus === artistFocus);
+    });
+    updatePlaylists();
+  });
+
+  artistFocusButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      artistFocus = button.dataset.artistFocus;
+      artistFocusSelect.value = artistFocus;
+      artistFocusButtons.forEach(option => {
+        option.classList.toggle("active", option === button);
+      });
       updatePlaylists();
     });
   });
@@ -835,9 +879,11 @@
       const matches =
         selectedTags.length === 0 ||
         selectedTags.every(tag => tags.includes(tag));
+      const matchesArtistFocus =
+        tags.includes("Artist Focus") === (artistFocus === "Yes");
 
-      card.classList.toggle("show", matches);
-      if (matches) visibleCount++;
+      card.classList.toggle("show", matches && matchesArtistFocus);
+      if (matches && matchesArtistFocus) visibleCount++;
     });
 
       empty.textContent =
